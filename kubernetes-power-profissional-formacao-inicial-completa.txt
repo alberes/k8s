@@ -1,0 +1,272 @@
+Baixar o kubectl:
+curl -LO https://dl.k8s.io/release/v1.24.2/bin/linux/amd64/kubectl
+
+Instalar o kubectl
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+
+Testar a instalação:
+kubectl version --client --output=yaml
+
+Baixar o minikube
+curl -Lo minikube https://storage.googleapis.com/minikube/releases/v1.26.0/minikube-linux-amd64
+
+Mudar a permissão
+chmod +x minikube
+
+Instalar o minikube
+sudo install minikube /usr/local/bin
+
+Adicionar o usuário ao grupo docker
+sudo usermod -aG docker $USER
+
+Iniciar o minikube
+minikube start
+minikube start --nodes 3
+
+Parar o minikube
+minikube stop
+
+Excluir tudo do minikube
+minikube delete
+
+Fazer consultas dos recursos do Kubernetes
+kubectl get nodes
+kubectl get nodes --show-labels
+kubectl get nodes --show-labels | grep disktype
+minikube node add
+minikube node delete [NODE]
+kubectl label nodes [NODE] disktype=ssd
+#Remover a label de node
+kubectl label nodes [NODE] disktype-
+kubectl get nodes --show-labels | grep disktype
+
+kubectl get daemonSet
+kubectl get ds
+kubectl get ds/[daemonSet] -o go-template='{{.spec.updateStrategy.type}}{{"\n"}}' -n default
+kubectl get ds/[daemonSet] -o go-template='{{.spec.updateStrategy.rollingUpdate.maxUnavailable}}{{"\n"}}' -n default
+kubectl get pods
+kubectl get pods -w
+kubectl get pods -o wide
+kubectl get pods -n [NAMESPACE]
+kubectl get pods --all-namespaces
+kubectl get pods -o wide --field-selector spec.nodeName=miniKube
+kubectl get pods -o wide --field-selector spec.nodeName=[NODE]
+kubectl get deployments
+kubectl get svc
+kubectl get services --all-namespaces -o wide
+kubectl get all
+Kubectl get all --all-namespaces
+kubectl get jobs
+kubectl get cronjob
+kubectl get cj
+kubectl get configmap
+kubectl get cm
+kubectl get secrets
+kubectl get statefulset
+#Volume
+kubectl get pv
+#Volume claim
+kubectl get pvc
+kubectl get endpoints
+kubectl get endpointslice
+kubectl get roles
+kubectl get rolebinding
+
+kubectl logs [POD]
+
+minikube service list
+minikube service <nome-do-servico> -n <namespace>
+
+Aplicar uma implantação
+kubectl apply -f [ARQUIVO.YAML]
+kubectl delete -f [ARQUIVO.YAML]
+//Grava o nome do arquivo no rollout history
+kubectl apply -f [ARQUIVO.YAML] --record
+kubectl apply -f [ARQUIVO.YAML] --namespaces=[NAMESPACE]
+
+Descrever os recursos do Kubernetes
+kubectl describe pod [NOME_POD]
+kubectl describe deployment.apps/[NOME_DEPLOYMENTS]
+kubectl describe services [SERVIÇO]
+kubectl describe services [SERVIÇO] --namespace=[NAMESPACE]
+kubectl describe services [SERVIÇO] --namespace=[NAMESPACE] -o wide
+kubectl describe job [JOB]
+kubectl describe cronjob [CRONJOB]
+kubectl describe cj [CRONJOB]
+kubectl describe cm [ConfigMap]
+kubectl describe secret [SECRET]
+kubectl describe statefulset
+kubectl describe pv
+kubectl describe endpointslice
+kubectl describe roles
+kubectl describe rolebinding
+
+minikube ip
+kubectl config current-context
+kubectl config get-clusters
+
+Exclui da Pod
+kubectl delete pods [NOME_POD]
+kubectl delete pods [NOME_POD] --namespaces=[NAMESPACE]
+kubectl delete --all pods
+kubectl delete all --all
+kubectl delete all --all --namespace=[NAMESPACE]
+kubectl delete all --all --all-namespaces
+kubectl delete ds [DAEMONSET]
+kubectl delete ds [DAEMONSET] --cascade=orphan
+kubectl delete jobs [JOB]
+kubectl delete statefulset [STATEFULLSET]
+kubectl delete pvc [VOLUME]
+Kubectl patch pv [PVC] -p '{"spec": {"persistenteVolumeReclaimPolicy": "Retain"}}'
+Kubectl delete pvc [VOLUME-CLAIM]
+Kubectl delete pvc --all
+kubectl delete pv [VOLUME]
+Kubectl delete pv all
+kubectl delete svc [SERVIÇO]
+kubectl delete endpointslice [ENDPOINSLICE]
+
+
+
+Rollout
+kubectl rollout status deployment.apps/[NOME_DEPLOYMENTS]
+kubectl rollout history deployment.apps/[NOME_DEPLOYMENTS]
+kubectl rollout history deployment.apps/[NOME_DEPLOYMENTS] --revistion=[REVISAO]
+
+Fazer rollback da implantação
+kubectl rollout undo deployment.apps/[NOME_DEPLOYMENTS]
+kubectl rollout undo deployment.apps/[NOME_DEPLOYMENTS] --to-revision=[REVISAO]
+kubectl rollout pause deployment.apps/[NOME_DEPLOYMENTS]
+kubectl rollout resume deployment.apps/[NOME_DEPLOYMENTS]
+
+Kubectl get events
+
+Tipos de estratégias
+kubectl describe deployment.apps/[NOME_DEPLOYMENTS] | grep StrategyType
+StrategyType: RollingUpdate
+StrategyType: Recreate
+
+Pegar o IP da Pod
+kubectl describe pods redis-pod | grep IP
+
+Entrar no container e fazer um ping
+kubectl exec -it [POD] -- bash
+apt update -y
+apt install iputils-ping -y
+
+Scale
+kubectl scale deployment.apps/[NOME_DEPLOYMENTS] --replicas=[QUANTIDADE_REPLICAS]
+
+
+
+Namespaces
+Listar namespaces
+kubectl get namespaces
+kubectl get ns
+
+Criar
+kubectl create namespaces [NAMESPACE] --save-config
+
+Configurar o namespaces padrão
+kubectl config set-context --current --namespaces=[NAMESPACE]
+
+Excluir todos namespaces
+kubectl delete namespaces frontend
+
+
+Mode imperativo
+Criar um Pod via comando de linha
+kubectl run my-pod-apache-server --image httpd
+
+kubectl expose deployment [DEPLOYMENT] --type=NodePort --port=[PORT]
+kubectl port-forward service/[SERVIÇO] [PORTA_EXTERNA]:[PORTA_INTERNA]
+kubectl port-forward service/[SERVIÇO] [PORTA_EXTERNA]:[PORTA_INTERNA] -n [NAMESPACE]
+kubectl expose deployment [DEPLOYMENT] -n [NAMESPACE] --type=NodePort --name=[SERVIÇO]
+#Testa o comendo para ver se seria implantando com sucesso
+kubectl expose deployment [DEPLOYMENT] -n [NAMESPACE] --type=NodePort --name=[SERVIÇO] --dry-run=client
+minikube service [DEPLOYMENT]
+minikube service [SERVIÇO] --url
+minikube service [SERVIÇO] --url --namespace=[NAMESPACE]
+kubectl get nodes -o yaml | grep address
+kubectl run -it debian-pod --image=debian bash
+apt update
+apt install curl -y
+apt install dnsutils -y
+curl 10.99.161.225:80
+nslookup[SERVIÇO]
+
+KUBE_EDITOR="nano" kubectl edit service [SERVIÇO]
+kubectl set image deployment/[DEPLOYMENT] [NOME_CONAINER]=[CONTAINER]
+
+Liveness Probes
+kubectl apply -f livenessprob.yaml &&\
+sleep 5 && \
+kubectl get pods && \
+sleep 30 && \
+kubectl describe pods liveness-pod && \
+sleep 35 && \
+kubectl describe pods liveness-pod && \
+sleep 30 && \
+kubectl describe pods liveness-pod && \
+kubectl get pods liveness-pod
+
+kubectl apply -f volumes.yaml
+watch kubectl get redis-pod
+kubectl exec -it redis-pod -- /bin/bash
+ls
+echo "Heloo Volume!" > test.txt
+ls
+cat test.txt
+apt update
+apt install procps -y
+ps aux
+kill [PID]
+---
+kubectl delete redis-pod
+
+Volumes
+emptyDir
+hostPath
+
+DaemonSet
+Node Labels
+
+Jobs
+
+CronJobs
+kubectl patch cronjob [JOB] -p '{"spec" : {"suspend":true}}'
+
+ConfigMap
+Ver as variáveis de ambiente
+Kubectl exec -it [POD] -- bash
+env
+
+kubectl create cm my-cm \
+--from-file=my-app-file.txt \
+--from-literal=my-description=testing
+
+StatefullSets
+Endpoint
+EndpointSlices
+
+openssl genrsa -out auditor.key 2048
+openssl req -new -key auditor.key -out auditor.csr -subj "/CN=auditor/O=MyCompany"
+
+ls ~/.minikube/
+ls
+openssl x509 -req -in auditor.csr -CA ~/.minikube/ca.crt -CAkey ~/.minikube/ca.key -CAcreateserial -out auditor.crt -days 365
+
+kubectl config set-credentials auditor --client-certificate=auditor.crt --client-key=auditor.key
+kubectl config set-context auditor-context --cluster=minikube --user=auditor
+kubectl config view
+kubectl config current-context
+kubectl config use-context auditor-context
+kubectl config use-context minikube
+
+kubectl auth can-i '*' '*' --all-namespaces
+kubectl auth can-i '*' '*' -n=default
+kubectl auth can-i get pods
+
+kubectl config view
+kubectl config delete-context auditor-context
+kubectl config unset users.auditor
+
